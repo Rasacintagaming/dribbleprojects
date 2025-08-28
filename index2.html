@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learn html - justin</title>
+    <style>
+        body{
+            margin: 0;
+        }
+        .navbar{
+            background-color: blue;
+            display: flex;
+            justify-content: space-between;
+            color: aliceblue;
+            padding: 10px 300px;
+        }
+        footer{
+            position: fixed;
+            bottom: 0;
+            background-color: blue;
+            padding: 10px;
+            text-align: center;
+            width: 100%;
+            color: aliceblue;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <img src="metland.png" alt="" width="75" height="75">
+        <h1>METLAND LEARNING</h1>
+        <img src="metland.png" alt="" width="75" height="75">
+    </div>
+    <footer>
+        Copyright By justin
+    </footer>
+</body>
+</html>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script>
+    $('.clickButton').on('click', function(){
+        alert('Terima kasih');
+        if($('.clickButton').attr('style') == 'background-color: #000'){
+            $('.clickButton').attr('style', 'background-color: #1100ff');
+        }else{
+            $('.clickButton').attr('style', 'background-color: #000');
+        }
+    })
+</script>
+</body>
+</html>

@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PlayShots — Dribbble Style (Bootstrap)</title>
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+  <!-- Custom CSS (inline for single-file). Jika ingin terpisah, pindahkan ke style.css -->
+  <style>
+    :root{
+      --brand:#ea4c89;
+      --ink:#0f172a;
+      --muted:#6b7280;
+      --bg:#f6f7fb;
+    }
+    body{background:var(--bg);color:var(--ink)}
+    .navbar-brand strong{letter-spacing:.5px}
+    .btn-brand{background:var(--brand);border-color:var(--brand)}
+    .btn-brand:hover{filter:brightness(.95)}
+    .tag-chip{font-size:.75rem}
+    .shot-card{border:0;overflow:hidden;border-radius:1rem}
+    .shot-thumb{aspect-ratio:4/3;object-fit:cover}
+    .shot-overlay{position:absolute;inset:0;display:flex;align-items:end;justify-content:space-between;gap:.5rem;padding:.75rem;background:linear-gradient(to top,rgba(0,0,0,.5),rgba(0,0,0,0));opacity:0;transition:opacity .2s ease}
+    .shot-wrap{position:relative}
+    .shot-wrap:hover .shot-overlay{opacity:1}
+    .avatar{width:34px;height:34px;border-radius:50%;object-fit:cover}
+    .filter-btn.active{background:var(--ink);color:#fff}
+    .sticky-toolbar{position:sticky;top:.5rem;z-index:9}
+    .footer-link{color:var(--muted);text-decoration:none}
+    .footer-link:hover{text-decoration:underline}
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg bg-white shadow-sm">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center" href="#">
+      <i class="bi bi-dribbble fs-4 me-2" style="color:var(--brand)"></i>
+      <strong>PlayShots</strong>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"><span class="navbar-toggler-icon"></span></button>
+    <div class="collapse navbar-collapse" id="mainNav">
+      <form class="d-flex ms-lg-3 flex-grow-1" role="search" onsubmit="event.preventDefault(); applyFilters();">
+        <div class="input-group">
+          <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+          <input id="search" class="form-control" type="search" placeholder="Cari shots, designer, tag…">
+        </div>
+      </form>
+      <ul class="navbar-nav ms-auto align-items-lg-center gap-2">
+        <li class="nav-item"><a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#signinModal">Masuk</a></li>
+        <li class="nav-item"><a class="btn btn-outline-dark" href="#">Daftar</a></li>
+        <li class="nav-item"><a class="btn btn-brand text-white" data-bs-toggle="modal" data-bs-target="#uploadModal"><i class="bi bi-upload me-1"></i> Upload</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="py-5 bg-white border-bottom">
+  <div class="container">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-7">
+        <h1 class="fw-bold mb-2">Temukan karya desain terbaik</h1>
+        <p class="text-secondary mb-3">Galeri untuk memamerkan UI, ilustrasi, 3D, dan inspirasi kreatif lainnya — dibuat dengan Bootstrap.</p>
+        <div class="d-flex gap-2 flex-wrap">
+          <button class="btn btn-sm btn-outline-dark filter-btn" data-tag="UI">UI</button>
+          <button class="btn btn-sm btn-outline-dark filter-btn" data-tag="Mobile">Mobile</button>
+          <button class="btn btn-sm btn-outline-dark filter-btn" data-tag="Illustration">Illustration</button>
+          <button class="btn btn-sm btn-outline-dark filter-btn" data-tag="3D">3D</button>
+          <button class="btn btn-sm btn-outline-dark filter-btn" data-tag="Branding">Branding</button>
+          <button class="btn btn-sm btn-outline-dark filter-btn" data-tag="Dashboard">Dashboard</button>
+          <button class="btn btn-sm btn-outline-dark filter-btn active" data-tag="All">Semua</button>
+        </div>
+      </div>
+      <div class="col-lg-5 text-lg-end">
+        <div class="btn-group" role="group" aria-label="Urutkan">
+          <button class="btn btn-outline-secondary" onclick="setSort('popular')"><i class="bi bi-heart-fill me-1"></i> Populer</button>
+          <button class="btn btn-outline-secondary" onclick="setSort('newest')"><i class="bi bi-stars me-1"></i> Terbaru</button>
+          <button class="btn btn-outline-secondary" onclick="setSort('oldest')"><i class="bi bi-clock-history me-1"></i> Lama</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTENT -->
+<section class="py-4">
+  <div class="container">
+    <div class="row g-3" id="shotsGrid"></div>
+
+    <!-- Pagination -->
+    <nav class="mt-4"><ul class="pagination justify-content-center" id="pager"></ul></nav>
+  </div>
+</section>
+
+<!-- SIDEBAR / TOOLBAR (optional sticky) -->
+<div class="container d-none d-lg-block">
+  <div class="row">
+    <div class="col-12">
+      <div class="sticky-toolbar mt-n5 mb-3 d-flex gap-2">
+        <button class="btn btn-sm btn-outline-secondary" onclick="toggleLayout('grid')"><i class="bi bi-grid-3x3-gap"></i> Grid</button>
+        <button class="btn btn-sm btn-outline-secondary" onclick="toggleLayout('list')"><i class="bi bi-list"></i> List</button>
+        <button class="btn btn-sm btn-outline-secondary" onclick="clearFilters()"><i class="bi bi-x-circle"></i> Reset</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="bg-white border-top py-4 mt-4">
+  <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <small class="text-muted">© 2025 PlayShots</small>
+    <div class="d-flex gap-3">
+      <a href="#" class="footer-link">Tentang</a>
+      <a href="#" class="footer-link">Karier</a>
+      <a href="#" class="footer-link">Kontak</a>
+      <a href="#" class="footer-link">Kebijakan Privasi</a>
+    </div>
+  </div>
+</footer>
+
+<!-- MODALS -->
+<div class="modal fade" id="shotModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="shotTitle">Judul Shot</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <img class="img-fluid rounded mb-3" id="shotImg" alt="shot">
+        <p class="text-secondary" id="shotMeta"></p>
+        <div id="shotTags" class="d-flex gap-2 flex-wrap"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Tutup</button>
+        <a class="btn btn-dark" id="shotUser" href="#">Lihat Profil</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="uploadModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">Upload Shot</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="alert alert-info small">Demo saja. Hubungkan ke backend Anda untuk menyimpan data.</div>
+        <form class="vstack gap-2">
+          <input class="form-control" placeholder="Judul">
+          <input class="form-control" placeholder="URL Gambar">
+          <input class="form-control" placeholder="Tag (pisahkan koma)">
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+        <button class="btn btn-brand text-white" onclick="alert('Upload: ganti dengan logika Anda')">Upload</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="signinModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">Masuk</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <form class="vstack gap-2">
+          <input class="form-control" type="email" placeholder="Email">
+          <input class="form-control" type="password" placeholder="Kata sandi">
+          <button class="btn btn-dark mt-2" type="button" onclick="alert('Demo login')">Masuk</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DATA & LOGIC -->
+<script>
+  // Sample data — ganti dengan API/CMS Anda
+  const SHOTS = [
+    {id:1,title:'Landing Page SaaS',img:'https://picsum.photos/seed/saas/1200/900',user:'Nadia',avatar:'https://i.pravatar.cc/80?img=11',likes:312,tags:['UI','Web','Branding']},
+    {id:2,title:'Mobile Banking App',img:'https://picsum.photos/seed/bank/1200/900',user:'Arif',avatar:'https://i.pravatar.cc/80?img=12',likes:190,tags:['Mobile','UI']},
+    {id:3,title:'Cute Illustration Pack',img:'https://picsum.photos/seed/illus/1200/900',user:'Maya',avatar:'https://i.pravatar.cc/80?img=13',likes:443,tags:['Illustration']},
+    {id:4,title:'Analytics Dashboard',img:'https://picsum.photos/seed/dash/1200/900',user:'Reno',avatar:'https://i.pravatar.cc/80?img=14',likes:128,tags:['Dashboard','UI']},
+    {id:5,title:'3D Glass Morphism',img:'https://picsum.photos/seed/3d/1200/900',user:'Sita',avatar:'https://i.pravatar.cc/80?img=15',likes:520,tags:['3D']},
+    {id:6,title:'Brand Identity Pack',img:'https://picsum.photos/seed/brand/1200/900',user:'Dion',avatar:'https://i.pravatar.cc/80?img=16',likes:99,tags:['Branding','Illustration']},
+    {id:7,title:'Crypto Wallet UI',img:'https://picsum.photos/seed/wallet/1200/900',user:'Vina',avatar:'https://i.pravatar.cc/80?img=17',likes:265,tags:['Mobile','UI']},
+    {id:8,title:'Fitness App Concept',img:'https://picsum.photos/seed/fitness/1200/900',user:'Jordi',avatar:'https://i.pravatar.cc/80?img=18',likes:178,tags:['Mobile','UI']},
+    {id:9,title:'Marketing Illustration',img:'https://picsum.photos/seed/mkt/1200/900',user:'Rhea',avatar:'https://i.pravatar.cc/80?img=19',likes:221,tags:['Illustration']},
+    {id:10,title:'Admin Dashboard Dark',img:'https://picsum.photos/seed/darkdash/1200/900',user:'Ando',avatar:'https://i.pravatar.cc/80?img=20',likes:145,tags:['Dashboard','UI']},
+  ];
+
+  let state = {
+    tag: 'All',
+    sort: 'popular',
+    layout: 'grid',
+    page: 1,
+    perPage: 9,
+    q: ''
+  };
+
+  const grid = document.getElementById('shotsGrid');
+  const pager = document.getElementById('pager');
+
+  function toggleLayout(v){ state.layout=v; render(); }
+  function setSort(s){ state.sort=s; render(); }
+  function clearFilters(){ state={...state, tag:'All', q:'', page:1}; document.getElementById('search').value=''; document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active')); document.querySelector('[data-tag="All"]').classList.add('active'); render(); }
+
+  // filter chips
+  document.querySelectorAll('.filter-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      state.tag = btn.dataset.tag;
+      state.page = 1;
+      render();
+    })
+  });
+
+  // search
+  document.getElementById('search').addEventListener('input', e=>{
+    state.q = e.target.value.trim().toLowerCase();
+    state.page = 1;
+    render();
+  });
+
+  function filtered(){
+    return SHOTS.filter(s=>{
+      const byTag = (state.tag==='All') || s.tags.includes(state.tag);
+      const byQ = !state.q || s.title.toLowerCase().includes(state.q) || s.user.toLowerCase().includes(state.q) || s.tags.join(' ').toLowerCase().includes(state.q);
+      return byTag && byQ;
+    });
+  }
+
+  function sorted(list){
+    if(state.sort==='popular') return [...list].sort((a,b)=>b.likes-a.likes);
+    if(state.sort==='newest') return [...list].reverse(); // contoh
+    return list; // oldest
+  }
+
+  function paginate(list){
+    const total = list.length;
+    const pages = Math.max(1, Math.ceil(total/state.perPage));
+    if(state.page>pages) state.page = pages;
+    const start = (state.page-1)*state.perPage;
+    return {items:list.slice(start, start+state.perPage), pages};
+  }
+
+  function openShotModal(shot){
+    document.getElementById('shotTitle').textContent = shot.title;
+    document.getElementById('shotImg').src = shot.img;
+    document.getElementById('shotMeta').textContent = `${shot.user} • ${shot.likes} suka`;
+    const tagWrap = document.getElementById('shotTags');
+    tagWrap.innerHTML = '';
+    shot.tags.forEach(t=>{
+      const span = document.createElement('span');
+      span.className='badge text-bg-dark';
+      span.textContent = t;
+      tagWrap.appendChild(span);
+    });
+    new bootstrap.Modal('#shotModal').show();
+  }
+
+  function render(){
+    grid.innerHTML = '';
+    let list = sorted(filtered());
+    const {items, pages} = paginate(list);
+
+    items.forEach(s=>{
+      const col = document.createElement('div');
+      col.className = state.layout==='grid' ? 'col-12 col-sm-6 col-lg-4' : 'col-12';
+
+      const card = document.createElement('div');
+      card.className = 'card shot-card shadow-sm h-100';
+
+      const wrap = document.createElement('div');
+      wrap.className = 'shot-wrap';
+
+      const img = document.createElement('img');
+      img.src = s.img; img.alt = s.title; img.className = 'shot-thumb w-100';
+
+      const overlay = document.createElement('div');
+      overlay.className = 'shot-overlay';
+      overlay.innerHTML = `
+        <div class="d-flex gap-1">
+          <button class="btn btn-light btn-sm" title="Simpan"><i class="bi bi-bookmark"></i></button>
+          <button class="btn btn-light btn-sm" title="Bagikan"><i class="bi bi-share"></i></button>
+        </div>
+        <button class="btn btn-brand text-white btn-sm"><i class="bi bi-heart-fill me-1"></i>${s.likes}</button>`;
+
+      wrap.appendChild(img); wrap.appendChild(overlay);
+      wrap.addEventListener('click', ()=>openShotModal(s));
+
+      const body = document.createElement('div');
+      body.className='card-body';
+      body.innerHTML = `
+        <div class="d-flex justify-content-between align-items-center">
+          <div class="d-flex align-items-center gap-2">
+            <img class="avatar" src="${s.avatar}" alt="${s.user}">
+            <div>
+              <div class="fw-semibold">${s.title}</div>
+              <small class="text-secondary">${s.user}</small>
+            </div>
+          </div>
+          <div class="text-end">
+            ${s.tags.slice(0,2).map(t=>`<span class='badge text-bg-light text-dark tag-chip'>${t}</span>`).join(' ')}
+          </div>
+        </div>`;
+
+      card.appendChild(wrap); card.appendChild(body); col.appendChild(card); grid.appendChild(col);
+    });
+
+    // pagination
+    pager.innerHTML = '';
+    for(let i=1;i<=pages;i++){
+      const li = document.createElement('li'); li.className='page-item '+(i===state.page?'active':'');
+      const a = document.createElement('a'); a.className='page-link'; a.href='#'; a.textContent=i; a.onclick=(e)=>{e.preventDefault(); state.page=i; render();}
+      li.appendChild(a); pager.appendChild(li);
+    }
+  }
+
+  // init
+  render();
+
+  // Accessibility: close modal on "Esc" handled by Bootstrap; keep others simple
+</script>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

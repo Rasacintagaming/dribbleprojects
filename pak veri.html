@@ -1,0 +1,152 @@
+<!DOCTYPE html> <!-- Mendeklarasikan HTML5 -->
+<html lang="en"> <!-- Bahasa utama halaman adalah Inggris -->
+<head>
+    <meta charset="UTF-8"> <!-- Encoding karakter UTF-8 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- Responsif di berbagai perangkat -->
+    <title>Veria Raja Tunggal - Pre Test Website</title> <!-- Judul halaman di tab browser -->
+    <style>
+        *{
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; /* Font default seluruh elemen */
+        }
+        body{
+            margin: 0; /* Menghilangkan margin bawaan */
+        }
+        .header{
+            background-color: #1100ff; /* Warna latar biru */
+            display: flex; /* Menyusun item secara horizontal */
+            padding: 10px 250px; /* Padding atas/bawah 10px, kiri/kanan 250px */
+            justify-content: space-between; /* Spasi rata antara anak-anak flex */
+        }
+        h1{
+            color: #fff; /* Warna teks putih */
+            margin: 0; /* Hilangkan margin bawaan */
+            align-self: center; /* Tengah secara vertikal di dalam flex */
+        }
+        .container{
+            margin: 10px 250px; /* Spasi kiri-kanan container */
+        }
+
+        .card{
+            margin: 100px auto; /* Tengah secara horizontal, atas-bawah 100px */
+            width: 400px; /* Lebar tetap */
+            padding: 25px; /* Isi dalam */
+            border: 1px solid #eeeee4; /* Garis pinggir */
+            border-radius: 20px; /* Sudut melengkung */
+            text-align: center; /* Teks di tengah */
+        }
+
+        .card p{
+            text-align: justify; /* Paragraf rata kiri-kanan */
+        }
+
+        .card img{
+            background-color: #1100ff; /* Latar belakang gambar */
+            border-radius: 100px; /* Membuat gambar bulat */
+        }
+
+        .card h3{
+            margin-top: 0; /* Hilangkan margin atas */
+        }
+
+        .card button{
+            background-color: #1100ff; /* Warna biru */
+            color: #fff; /* Teks putih */
+            padding: 15px; /* Spasi dalam */
+            border: 1px solid skyblue; /* Garis tepi */
+            border-radius: 20px; /* Tombol dengan sudut melengkung */
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .card button:hover{
+            background-color: #fff !important; /* Warna berubah saat hover */
+            color: #1100ff;
+        }
+
+        table{
+            margin-bottom: 15px; /* Spasi bawah tabel */
+        }
+
+        table tr td{
+            text-align: justify;
+            vertical-align: top; /* Isi sel sejajar atas */
+            text-wrap: nowrap; /* Teks tidak pindah baris (bisa diubah ke wrap jika perlu) */
+        }
+
+        footer{
+            background-color: #1100ff;
+            color: #fff;
+            position: fixed; /* Tetap di bawah layar */
+            bottom: 0;
+            width: 100%; /* Selebar layar */
+            padding: 15px 0;
+            font-weight: bold;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <!-- Bagian Header dengan logo dan judul -->
+    <div class="header">
+        <img src="Assets/Logo/MetschooLogo.png" width="60" height="60" alt=""> <!-- Logo kiri -->
+        <h1>METSCHOO LEARNING</h1> <!-- Judul tengah -->
+        <img src="Assets/Logo/MetschooLogo.png" width="60" height="60" alt=""> <!-- Logo kanan -->
+    </div>
+
+    <!-- Container utama -->
+    <div class="container">
+        <!-- Card profil -->
+        <div class="card">
+            <img src="Assets/Images/man.webp" width="100" height="100" alt=""> <!-- Foto profil -->
+            <h3>Veria Raja Tunggal</h3>
+            <!-- Tabel informasi -->
+            <table>
+                <tr>
+                    <td>Kelas</td>
+                    <td>:</td>
+                    <td>XI PPLG</td>
+                </tr>
+                <tr>
+                    <td>No. Telepon</td>
+                    <td>:</td>
+                    <td>081287577202</td>
+                </tr>
+                <tr>
+                    <td>Hobi</td>
+                    <td>:</td>
+                    <td>Futsal, Badminton</td>
+                </tr>
+                <tr>
+                    <td>Tentang Saya</td>
+                    <td>:</td>
+                    <td style="text-wrap: wrap;"> <!-- Deskripsi pribadi -->
+                        Saya adalah mahasiswa akhir S1 Sistem Informasi di STMIK Pranata Indonesia yang memiliki pengalaman di berbagai bidang, mulai dari sebagai Web Developer maupun Administratif. Saya ahli dalam pengembangan website, menguasai PHP dan Laravel, serta berpengalaman dalam proyek kompleks.
+                    </td>
+                </tr>
+            </table>
+            <!-- Tombol interaktif -->
+            <button class="clickButton" type="button">Click Me!</button>
+        </div>
+    </div>
+
+    <!-- Footer tetap di bawah -->
+    <footer>
+        Made With ❤️ By Veria Raja Tunggal
+    </footer>
+
+    <!-- jQuery CDN untuk interaksi tombol -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script>
+        // Event saat tombol dengan class "clickButton" diklik
+        $('.clickButton').on('click', function(){
+            alert('Hola'); // Menampilkan popup
+            // Toggle warna tombol
+            if($('.clickButton').attr('style') == 'background-color: #000'){
+                $('.clickButton').attr('style', 'background-color: #1100ff');
+            }else{
+                $('.clickButton').attr('style', 'background-color: #000');
+            }
+        })
+    </script>
+</body>
+</html>
